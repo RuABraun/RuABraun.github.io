@@ -125,44 +125,41 @@
 
 <p>I believe this is incorrect. To show this I’ll use a super simple corpus, and a super simple model (unigram), while trying two different token sets. If we could normalize out the choice of tokenizer, the</p>
 
-<p>Take a <strong>Corpus:</strong> <code class="language-plaintext highlighter-rouge">"a cat sat. a bat bit."</code> ($N_{\text{bytes}} = N_{\text{chars}} = 21$)</p>
+<p>Take a <strong>Corpus:</strong> <code class="language-plaintext highlighter-rouge">"a cat sat. a bat bit."</code> (\(N_{\text{bytes}} = N_{\text{chars}} = 21\))</p>
 
 <p>And remember:</p>
 
 \[H(V) = -\sum_{x \in V} p(x) \ln p(x) \qquad \text{and} \qquad \text{Nats/byte} = H(V) \cdot \frac{N_{\text{tokens}}}{N_{\text{bytes}}}\]
 
-<table>
-  <tbody>
-    <tr>
-      <td>First let’s just use characters, so Vocabulary A (8 Characters: $</td>
-      <td>V_A</td>
-      <td>= 8$, $N_{\text{tokens}} = 21$)</td>
-    </tr>
-  </tbody>
-</table>
+<p>First let’s just use characters, so Vocabulary A (8 Characters: \(\lvert V_A \rvert = 8\), \(N_{\text{tokens}} = 21\))</p>
 
 <ul>
-  <li>$p(\text{“ “}) = p(\text{“a”}) = \frac{5}{21}$</li>
-  <li>$p(\text{“t”}) = \frac{4}{21}$</li>
-  <li>$p(\text{“.”}) = p(\text{“b”}) = \frac{2}{21}$</li>
-  <li>$p(\text{“c”}) = p(\text{“s”}) = p(\text{“i”}) = \frac{1}{21}$</li>
+  <li>\(p(\text{" "}) = p(\text{"a"}) = \frac{5}{21}\)</li>
+  <li>\(p(\text{"t"}) = \frac{4}{21}\)</li>
+  <li>\(p(\text{"."}) = p(\text{"b"}) = \frac{2}{21}\)</li>
+  <li>\(p(\text{"c"}) = p(\text{"s"}) = p(\text{"i"}) = \frac{1}{21}\)</li>
 </ul>
 
-<p>This leads to
-\(H(V_A) = 1.882 \text{ nats/token}\)
-\(\text{Nats/byte}_A = 1.882 \cdot \frac{21}{21} = \mathbf{1.882 \text{ nats/byte}}\)
-Now let’s use a different token set, which includes “at”. So we have Vocabulary B (Adds <code class="language-plaintext highlighter-rouge">"at"</code>: $|V_B| = 9$, $N_{\text{tokens}} = 18$)</p>
+<p>This leads to</p>
+
+\[H(V_A) = 1.882 \text{ nats/token}\]
+
+\[\text{Nats/byte}_A = 1.882 \cdot \frac{21}{21} = \mathbf{1.882 \text{ nats/byte}}\]
+
+<p>Now let’s use a different token set, which includes “at”. So we have Vocabulary B (Adds <code class="language-plaintext highlighter-rouge">"at"</code>: \(\lvert V_B \rvert = 9\), \(N_{\text{tokens}} = 18\))</p>
 
 <ul>
-  <li>$p(\text{“ “}) = \frac{5}{18}$</li>
-  <li>$p(\text{“at”}) = \frac{3}{18}$</li>
-  <li>$p(\text{“a”}) = p(\text{“.”}) = p(\text{“b”}) = \frac{2}{18}$</li>
-  <li>$p(\text{“c”}) = p(\text{“s”}) = p(\text{“i”}) = p(\text{“t”}) = \frac{1}{18}$</li>
+  <li>\(p(\text{" "}) = \frac{5}{18}\)</li>
+  <li>\(p(\text{"at"}) = \frac{3}{18}\)</li>
+  <li>\(p(\text{"a"}) = p(\text{"."}) = p(\text{"b"}) = \frac{2}{18}\)</li>
+  <li>\(p(\text{"c"}) = p(\text{"s"}) = p(\text{"i"}) = p(\text{"t"}) = \frac{1}{18}\)</li>
 </ul>
 
-<p>\(H(V_B) = 2.029 \text{ nats/token}\)
-\(\text{Nats/byte}_B = 2.029 \cdot \frac{18}{21} = \mathbf{1.739 \text{ nats/byte}}\)
-So despite using the exact same model and normalizing for byte counts, we get a different loss. Therefore bits/nats per byte is <em>not</em> tokenizer agnostic.</p>
+\[H(V_B) = 2.029 \text{ nats/token}\]
+
+\[\text{Nats/byte}_B = 2.029 \cdot \frac{18}{21} = \mathbf{1.739 \text{ nats/byte}}\]
+
+<p>So despite using the exact same model and normalizing for byte counts, we get a different loss. Therefore bits/nats per byte is <em>not</em> tokenizer agnostic.</p>
 
 <p>You may object at the idea of using a unigram model which has the same distribution for any position. But using a bigram model leads to the same result: Adding <code class="language-plaintext highlighter-rouge">at</code> lowers the loss from 0.709 to 0.498 nats per byte on this corpus.</p>
 
@@ -176,7 +173,7 @@ So despite using the exact same model and normalizing for byte counts, we get a 
         <footer class="footer pure-g">
   <div class="pure-u-1 pure-u-md-1-2">
     <small>
-      &copy;&nbsp;<time datetime="2020-10-04T12:40:02+00:00">2020</time>-<time datetime="2026-12-05T19:17:27+00:00">2026</time>&nbsp;<a href="" target="_blank">Rudolf A. Braun</a>. All right reserved.
+      &copy;&nbsp;<time datetime="2020-10-04T12:40:02+00:00">2020</time>-<time datetime="2026-12-05T19:27:37+00:00">2026</time>&nbsp;<a href="" target="_blank">Rudolf A. Braun</a>. All right reserved.
     </small>
   </div>
 
