@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link type="application/atom+xml" rel="alternate" href="https://ruabraun.github.io/feed.xml" title="Sharings" />
+  <!-- Begin Jekyll SEO tag v2.7.1 -->
+<title>No, nats-per-byte is not tokenizer agnostic | Sharings</title>
+<meta name="generator" content="Jekyll v4.2.1" />
+<meta property="og:title" content="No, nats-per-byte is not tokenizer agnostic" />
+<meta name="author" content="Rudolf A. Braun" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="I’ve noticed people assume you can normalize out the effect of using a different tokenizer for some model by reporting nat/bits-per-byte as the loss." />
+<meta property="og:description" content="I’ve noticed people assume you can normalize out the effect of using a different tokenizer for some model by reporting nat/bits-per-byte as the loss." />
+<link rel="canonical" href="https://ruabraun.github.io/jekyll/update/2026/12/05/No-nats-per-byte-is-not-a-valid-way-to-compare-models-with-different-tokenizers.html" />
+<meta property="og:url" content="https://ruabraun.github.io/jekyll/update/2026/12/05/No-nats-per-byte-is-not-a-valid-way-to-compare-models-with-different-tokenizers.html" />
+<meta property="og:site_name" content="Sharings" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-05T10:06:02+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="No, nats-per-byte is not tokenizer agnostic" />
+<script type="application/ld+json">
+{"headline":"No, nats-per-byte is not tokenizer agnostic","dateModified":"2026-12-05T10:06:02+00:00","datePublished":"2026-12-05T10:06:02+00:00","author":{"@type":"Person","name":"Rudolf A. Braun"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://ruabraun.github.io/jekyll/update/2026/12/05/No-nats-per-byte-is-not-a-valid-way-to-compare-models-with-different-tokenizers.html"},"description":"I’ve noticed people assume you can normalize out the effect of using a different tokenizer for some model by reporting nat/bits-per-byte as the loss.","url":"https://ruabraun.github.io/jekyll/update/2026/12/05/No-nats-per-byte-is-not-a-valid-way-to-compare-models-with-different-tokenizers.html","@type":"BlogPosting","@context":"https://schema.org"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="https://unpkg.com/purecss@2.0.6/build/pure-min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/purecss@2.0.6/build/grids-responsive-min.css">
+  <link rel="stylesheet" href="/assets/css/open-color.css">
+  <link rel="stylesheet" href="/assets/css/hydure.css">
+
+  <script async src="https://use.fontawesome.com/releases/v5.12.0/js/all.js"></script>
+
+  
+
+</head>
+
+
+  <body>
+    <div id="layout" class="pure-g">
+      <div class="sidebar pure-u-1 pure-u-md-1-4" style="background-color: #202421">
+        <div class="sidebar-shield">
+          <header class="header">
+  <img src="https://ruabraun.github.io/images/profpic.jpg" alt="Me!" width="40%" height="40%" class="profile">
+  <a class="brand-title" href="/">Sharings</a>
+  <p class="brand-name">Rudolf A. Braun</p>
+  <p class="brand-tagline">On speech recognition and maybe other things</p>
+
+  
+    <nav class="nav pure-menu">
+      <ul class="pure-menu-list">
+      
+        <li class="nav-item pure-menu-item">
+          <a href="/" class="pure-menu-link ">
+            Home
+          </a>
+        </li>
+      
+        <li class="nav-item pure-menu-item">
+          <a href="/about/" class="pure-menu-link ">
+            About
+          </a>
+        </li>
+      
+      </ul>
+    </nav>
+  
+
+  
+    <div class="social pure-menu pure-menu-horizontal">
+      <ul class="social-list pure-menu-list">
+        
+          <li class="social-item pure-menu-item">
+            <a class="pure-menu-link pure-button" href="mailto:rab014@gmail.com" target="_blank">
+              <i class="fas fa-envelope" title="Email"></i>
+            </a>
+          </li>
+        
+          <li class="social-item pure-menu-item">
+            <a class="pure-menu-link pure-button" href="https://twitter.com/fasttosmile" target="_blank">
+              <i class="fab fa-twitter" title="Twitter"></i>
+            </a>
+          </li>
+        
+          <li class="social-item pure-menu-item">
+            <a class="pure-menu-link pure-button" href="https://github.com/RuABraun/" target="_blank">
+              <i class="fab fa-github" title="GitHub"></i>
+            </a>
+          </li>
+        
+          <li class="social-item pure-menu-item">
+            <a class="pure-menu-link pure-button" href="https://www.linkedin.com/in/rudolf-a-braun-speech/" target="_blank">
+              <i class="fab fa-linkedin" title="LinkedIn"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  
+</header>
+
+        </div>
+      </div>
+      <div class="content pure-u-1 pure-u-md-3-4">
+        <div class="main">
+          <article class="post">
+  
+    <div class="post-meta">
+      <ul class="post-categories"><li>
+            <span class="post-category">jekyll</span></li><li>
+            <span class="post-category">update</span></li></ul>
+    </div>
+  
+  <h1 class="post-title">No, nats-per-byte is not tokenizer agnostic</h1>
+  <div class="post-meta">
+    <time datetime="2026-12-05T10:06:02+00:00" itemprop="datePublished">
+      05 Dec 2026
+    </time></div>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  
+  <p>I’ve noticed people assume you can normalize out the effect of using a different tokenizer for some model by reporting nat/bits-per-byte as the loss.</p>
+
+<p>I believe this is incorrect. To show this I’ll use a super simple corpus, and a super simple model (unigram), while trying two different token sets. If we could normalize out the choice of tokenizer, the</p>
+
+<p>Take a <strong>Corpus:</strong> <code class="language-plaintext highlighter-rouge">"a cat sat. a bat bit."</code> ($N_{\text{bytes}} = N_{\text{chars}} = 21$)</p>
+
+<p>And remember:</p>
+
+\[H(V) = -\sum_{x \in V} p(x) \ln p(x) \qquad \text{and} \qquad \text{Nats/byte} = H(V) \cdot \frac{N_{\text{tokens}}}{N_{\text{bytes}}}\]
+
+<table>
+  <tbody>
+    <tr>
+      <td>First let’s just use characters, so Vocabulary A (8 Characters: $</td>
+      <td>V_A</td>
+      <td>= 8$, $N_{\text{tokens}} = 21$)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li>$p(\text{“ “}) = p(\text{“a”}) = \frac{5}{21}$</li>
+  <li>$p(\text{“t”}) = \frac{4}{21}$</li>
+  <li>$p(\text{“.”}) = p(\text{“b”}) = \frac{2}{21}$</li>
+  <li>$p(\text{“c”}) = p(\text{“s”}) = p(\text{“i”}) = \frac{1}{21}$</li>
+</ul>
+
+<p>This leads to
+\(H(V_A) = 1.882 \text{ nats/token}\)
+\(\text{Nats/byte}_A = 1.882 \cdot \frac{21}{21} = \mathbf{1.882 \text{ nats/byte}}\)
+Now let’s use a different token set, which includes “at”. So we have Vocabulary B (Adds <code class="language-plaintext highlighter-rouge">"at"</code>: $|V_B| = 9$, $N_{\text{tokens}} = 18$)</p>
+
+<ul>
+  <li>$p(\text{“ “}) = \frac{5}{18}$</li>
+  <li>$p(\text{“at”}) = \frac{3}{18}$</li>
+  <li>$p(\text{“a”}) = p(\text{“.”}) = p(\text{“b”}) = \frac{2}{18}$</li>
+  <li>$p(\text{“c”}) = p(\text{“s”}) = p(\text{“i”}) = p(\text{“t”}) = \frac{1}{18}$</li>
+</ul>
+
+<p>\(H(V_B) = 2.029 \text{ nats/token}\)
+\(\text{Nats/byte}_B = 2.029 \cdot \frac{18}{21} = \mathbf{1.739 \text{ nats/byte}}\)
+So despite using the exact same model and normalizing for byte counts, we get a different loss. Therefore bits/nats per byte is <em>not</em> tokenizer agnostic.</p>
+
+<p>You may object at the idea of using a unigram model which has the same distribution for any position. But using a bigram model leads to the same result: Adding <code class="language-plaintext highlighter-rouge">at</code> lowers the loss from 0.709 to 0.498 nats per byte on this corpus.</p>
+
+
+  
+
+  
+</article>
+
+        </div>
+        <footer class="footer pure-g">
+  <div class="pure-u-1 pure-u-md-1-2">
+    <small>
+      &copy;&nbsp;<time datetime="2020-10-04T12:40:02+00:00">2020</time>-<time datetime="2026-12-05T19:17:27+00:00">2026</time>&nbsp;<a href="" target="_blank">Rudolf A. Braun</a>. All right reserved.
+    </small>
+  </div>
+
+  <div class="pure-u-1 pure-u-md-1-2">
+    <small>
+      Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> & <a href="https://github.com/zivong/jekyll-theme-hydure" target="_blank">Hydure</a>
+    </small>
+  </div>
+</footer>
+
+      </div>
+    </div>
+
+    
+
+    
+  </body>
+</html>
